@@ -1,0 +1,1505 @@
+<!-- CasaBene Dashboard --><!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CasaBene — Dashboard</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
+
+/* ===== CSS Variables (Light default) ===== */
+:root {
+  --bg:#ffffff; --bg2:#f8f9fb; --card:#ffffff; --border:#e2e6ed;
+  --text:#1a1a2e; --muted:#6b7280; --blue:#3b82f6; --green:#22c55e;
+  --amber:#f59e0b; --red:#ef4444; --purple:#8b5cf6; --teal:#14b8a6;
+  --shadow:0 1px 3px rgba(0,0,0,.08); --shadow-lg:0 8px 24px rgba(0,0,0,.1);
+}
+[data-theme="dark"] {
+  --bg:#0f172a; --bg2:#1e293b; --card:#1e293b; --border:#334155;
+  --text:#e2e8f0; --muted:#94a3b8; --shadow:0 1px 3px rgba(0,0,0,.3);
+  --shadow-lg:0 8px 24px rgba(0,0,0,.4);
+}
+
+/* ===== Reset & Base ===== */
+*{margin:0;padding:0;box-sizing:border-box;}
+body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--text);transition:background .3s,color .3s;}
+
+/* ===== Topbar ===== */
+.topbar{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:12px 28px;border-bottom:1px solid var(--border);
+  background:var(--card);position:sticky;top:0;z-index:100;
+  box-shadow:var(--shadow);
+}
+.logo{font-size:22px;font-weight:800;color:var(--blue);}
+.logo span{color:var(--text);}
+.topbar-left{display:flex;align-items:center;gap:16px;}
+.tagline{font-size:11px;color:var(--muted);letter-spacing:.3px;}
+.topbar-right{display:flex;align-items:center;gap:14px;font-size:12px;color:var(--muted);}
+.clock{font-weight:600;font-variant-numeric:tabular-nums;}
+
+/* Theme toggle */
+.theme-btn{
+  width:38px;height:22px;border-radius:11px;border:none;
+  background:var(--border);position:relative;cursor:pointer;transition:.3s;
+}
+.theme-btn::after{
+  content:'';position:absolute;top:3px;left:3px;width:16px;height:16px;
+  border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.2);transition:.3s;
+}
+[data-theme="dark"] .theme-btn{background:var(--blue);}
+[data-theme="dark"] .theme-btn::after{left:19px;}
+
+/* Language toggle */
+.lang-toggle{display:flex;border:1.5px solid var(--border);border-radius:8px;overflow:hidden;}
+.lang-btn{
+  padding:4px 10px;font-size:11px;font-weight:700;border:none;
+  background:transparent;color:var(--muted);cursor:pointer;transition:.2s;
+  font-family:'Inter',sans-serif;
+}
+.lang-btn:not(:last-child){border-right:1.5px solid var(--border);}
+.lang-btn:hover{background:var(--bg2);color:var(--blue);}
+.lang-btn.active{background:var(--blue);color:#fff;}
+
+/* Connection status */
+.conn-dot{width:8px;height:8px;border-radius:50%;display:inline-block;}
+.conn-dot.ok{background:var(--green);}
+.conn-dot.err{background:var(--red);}
+.conn-dot.loading{background:var(--amber);animation:pulse 1s infinite;}
+@keyframes pulse{0%,100%{opacity:1;}50%{opacity:.4;}}
+
+/* ===== Grouped Tab Bar ===== */
+.tab-bar{
+  display:flex;align-items:center;gap:0;
+  padding:0 28px;background:var(--bg2);border-bottom:1px solid var(--border);
+  overflow-x:auto;scrollbar-width:thin;
+}
+.tab-group-label{
+  font-size:9px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;
+  padding:12px 10px;white-space:nowrap;user-select:none;
+}
+.tab-group-label.personal{color:var(--purple);}
+.tab-group-label.work{color:var(--blue);}
+.tab-group-label.admin-label{color:var(--red);}
+.tab-sep{width:1px;height:24px;background:var(--border);margin:0 2px;flex-shrink:0;}
+.tab{
+  padding:12px 20px;font-size:13px;font-weight:600;color:var(--muted);
+  cursor:pointer;border-bottom:3px solid transparent;transition:.2s;
+  white-space:nowrap;position:relative;user-select:none;
+}
+.tab:hover{color:var(--text);}
+.tab.active{color:var(--blue);border-bottom-color:var(--blue);}
+.tab .badge{
+  position:absolute;top:6px;right:4px;background:var(--red);color:#fff;
+  font-size:9px;width:16px;height:16px;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;font-weight:700;
+}
+
+/* ===== Content Area ===== */
+.content{padding:24px 28px;max-width:1320px;margin:0 auto;}
+.tab-content{display:none;}
+.tab-content.active{display:block;}
+
+/* ===== KPI Cards ===== */
+.kpi-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px;margin-bottom:24px;}
+.kpi{
+  background:var(--card);border:1px solid var(--border);border-radius:12px;
+  padding:18px;position:relative;overflow:hidden;box-shadow:var(--shadow);
+  transition:transform .15s,box-shadow .15s;
+}
+.kpi:hover{transform:translateY(-2px);box-shadow:var(--shadow-lg);}
+.kpi-label{font-size:11px;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.5px;}
+.kpi-value{font-size:28px;font-weight:800;margin-top:4px;}
+.kpi-bar{position:absolute;bottom:0;left:0;height:3px;border-radius:0 0 12px 12px;transition:width .5s;}
+.kpi.blue .kpi-value{color:var(--blue);} .kpi.blue .kpi-bar{background:var(--blue);}
+.kpi.green .kpi-value{color:var(--green);} .kpi.green .kpi-bar{background:var(--green);}
+.kpi.amber .kpi-value{color:var(--amber);} .kpi.amber .kpi-bar{background:var(--amber);}
+.kpi.red .kpi-value{color:var(--red);} .kpi.red .kpi-bar{background:var(--red);}
+.kpi.purple .kpi-value{color:var(--purple);} .kpi.purple .kpi-bar{background:var(--purple);}
+.kpi.teal .kpi-value{color:var(--teal);} .kpi.teal .kpi-bar{background:var(--teal);}
+
+/* ===== Section Titles ===== */
+.section-title{font-size:16px;font-weight:700;margin-bottom:14px;display:flex;align-items:center;gap:8px;}
+.section-sub{font-size:12px;color:var(--muted);margin-bottom:16px;}
+
+/* ===== Scoreboard ===== */
+.scoreboard{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:18px;margin-bottom:20px;box-shadow:var(--shadow);}
+.score-row{display:flex;align-items:center;justify-content:space-between;padding:9px 0;border-bottom:1px solid var(--border);}
+.score-row:last-child{border:none;}
+.score-name{font-weight:600;font-size:13px;}
+.score-form{font-size:11px;color:var(--muted);}
+.badge-yes{background:#dcfce7;color:#166534;padding:3px 10px;border-radius:20px;font-size:10px;font-weight:700;}
+.badge-no{background:#fef2f2;color:#991b1b;padding:3px 10px;border-radius:20px;font-size:10px;font-weight:700;}
+.badge-pending{background:#fef9c3;color:#854d0e;padding:3px 10px;border-radius:20px;font-size:10px;font-weight:700;}
+
+/* ===== Two Column Layout ===== */
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:20px;}
+@media(max-width:768px){.two-col{grid-template-columns:1fr;}}
+
+/* ===== Staff Cards ===== */
+.staff-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px;margin-bottom:20px;}
+.staff-card{
+  background:var(--card);border:1px solid var(--border);border-radius:14px;
+  padding:18px;position:relative;box-shadow:var(--shadow);transition:transform .15s;
+}
+.staff-card:hover{transform:translateY(-2px);}
+.status-dot{position:absolute;top:14px;right:14px;width:10px;height:10px;border-radius:50%;background:var(--green);}
+.status-dot.pending{background:var(--amber);}
+.status-dot.missing{background:var(--red);}
+.staff-avatar{
+  width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+  color:#fff;font-weight:700;font-size:17px;margin-bottom:10px;
+}
+.staff-name{font-size:15px;font-weight:700;}
+.staff-role{font-size:11px;color:var(--muted);margin-bottom:4px;}
+.staff-phone{font-size:11px;color:var(--blue);margin-bottom:10px;}
+.staff-actions{display:flex;gap:6px;flex-wrap:wrap;}
+
+/* ===== Buttons ===== */
+.btn{
+  padding:6px 13px;border-radius:8px;font-size:11px;font-weight:600;
+  cursor:pointer;border:none;transition:.2s;font-family:'Inter',sans-serif;
+}
+.btn:hover{opacity:.85;transform:translateY(-1px);}
+.btn-blue{background:var(--blue);color:#fff;}
+.btn-green{background:var(--green);color:#fff;}
+.btn-amber{background:var(--amber);color:#fff;}
+.btn-red{background:var(--red);color:#fff;}
+.btn-outline{background:transparent;border:1.5px solid var(--border);color:var(--text);}
+.btn-outline:hover{border-color:var(--blue);background:var(--bg2);}
+
+/* ===== Forms Section ===== */
+.form-row{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:12px 16px;background:var(--card);border:1px solid var(--border);
+  border-radius:10px;margin-bottom:8px;box-shadow:var(--shadow);
+}
+.form-name{font-weight:600;font-size:13px;}
+.form-links{display:flex;gap:6px;}
+
+/* ===== Heatmap ===== */
+.heatmap{
+  display:grid;grid-template-columns:repeat(30,1fr);gap:3px;
+  background:var(--card);border:1px solid var(--border);border-radius:10px;padding:14px;
+  box-shadow:var(--shadow);
+}
+.heat-cell{aspect-ratio:1;border-radius:3px;background:var(--border);transition:background .3s;}
+.heat-cell.l1{background:#bbf7d0;} .heat-cell.l2{background:#4ade80;}
+.heat-cell.l3{background:#16a34a;} .heat-cell.l0{background:#fecaca;}
+[data-theme="dark"] .heat-cell{background:#334155;}
+[data-theme="dark"] .heat-cell.l0{background:#7f1d1d;}
+
+/* ===== Kanban ===== */
+.kanban{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px;margin-bottom:20px;}
+@media(max-width:768px){.kanban{grid-template-columns:1fr;}}
+.kanban-col{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:14px;box-shadow:var(--shadow);}
+.kanban-header{
+  font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;
+  margin-bottom:10px;padding-bottom:8px;border-bottom:2px solid var(--border);
+}
+.kanban-header.open{color:var(--amber);border-color:var(--amber);}
+.kanban-header.progress{color:var(--blue);border-color:var(--blue);}
+.kanban-header.done{color:var(--green);border-color:var(--green);}
+.kanban-card{
+  background:var(--bg2);border:1px solid var(--border);border-radius:8px;
+  padding:10px;margin-bottom:8px;font-size:12px;
+}
+.kanban-card .task-assignee{font-size:10px;color:var(--muted);margin-top:3px;}
+
+/* ===== Admin Table ===== */
+.admin-table{
+  width:100%;border-collapse:collapse;background:var(--card);
+  border:1px solid var(--border);border-radius:12px;overflow:hidden;
+  margin-bottom:20px;box-shadow:var(--shadow);
+}
+.admin-table th{
+  background:var(--text);color:var(--bg);text-align:left;padding:10px 14px;
+  font-size:11px;text-transform:uppercase;letter-spacing:.5px;
+}
+.admin-table td{padding:10px 14px;border-bottom:1px solid var(--border);font-size:12px;}
+.admin-table tr:hover td{background:var(--bg2);}
+
+/* ===== Team Management Table ===== */
+.team-table{
+  width:100%;border-collapse:collapse;background:var(--card);
+  border:1px solid var(--border);border-radius:12px;overflow:hidden;
+  margin-bottom:20px;box-shadow:var(--shadow);
+}
+.team-table th{
+  background:var(--text);color:var(--bg);text-align:left;padding:12px 14px;
+  font-size:11px;text-transform:uppercase;letter-spacing:.5px;font-weight:700;
+}
+.team-table td{padding:12px 14px;border-bottom:1px solid var(--border);font-size:12px;}
+.team-table tbody tr:nth-child(odd){background:rgba(59,130,246,.02);}
+.team-table tbody tr:hover td{background:var(--bg2);}
+.team-table tbody tr.edit-mode td{background:rgba(139,92,246,.08);}
+.team-table .action-small{
+  padding:4px 10px;margin:0 2px;font-size:11px;font-weight:600;
+  border:1.5px solid var(--blue);background:transparent;color:var(--blue);
+  border-radius:6px;cursor:pointer;transition:.2s;
+}
+.team-table .action-small:hover{background:var(--blue);color:#fff;}
+.team-table .action-small.delete{border-color:var(--red);color:var(--red);}
+.team-table .action-small.delete:hover{background:var(--red);color:#fff;}
+.team-table .action-small.save{border-color:var(--green);color:var(--green);}
+.team-table .action-small.save:hover{background:var(--green);color:#fff;}
+.team-table .team-input{
+  width:100%;padding:6px 8px;border:1px solid var(--blue);border-radius:4px;
+  font-size:12px;background:var(--bg);color:var(--text);
+}
+.team-table .team-select{
+  width:100%;padding:6px 8px;border:1px solid var(--blue);border-radius:4px;
+  font-size:12px;background:var(--bg);color:var(--text);
+}
+.team-table .badge-type{
+  display:inline-block;padding:3px 8px;border-radius:4px;font-size:10px;font-weight:600;
+}
+.team-table .badge-type.staff{background:rgba(59,130,246,.2);color:var(--blue);}
+.team-table .badge-type.vendor{background:rgba(139,92,246,.2);color:var(--purple);}
+.team-table .badge-lang{
+  display:inline-block;padding:3px 8px;border-radius:4px;font-size:10px;font-weight:600;
+  background:rgba(20,184,166,.2);color:var(--teal);
+}
+
+/* ===== Config Box ===== */
+.config-box{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:18px;margin-bottom:14px;box-shadow:var(--shadow);}
+.config-row{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--border);}
+.config-row:last-child{border:none;}
+.config-label{font-size:12px;color:var(--muted);}
+.config-value{font-size:12px;font-weight:600;font-family:monospace;}
+
+/* ===== Quick Actions ===== */
+.quick-actions{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:20px;}
+.action-btn{
+  padding:10px 20px;border-radius:10px;font-size:12px;font-weight:600;
+  cursor:pointer;border:2px solid var(--border);background:var(--card);color:var(--text);
+  display:flex;align-items:center;gap:6px;transition:.2s;font-family:'Inter',sans-serif;
+}
+.action-btn:hover{border-color:var(--blue);background:var(--bg2);}
+
+/* ===== Message Modal ===== */
+.modal-overlay{
+  display:none;position:fixed;top:0;left:0;width:100%;height:100%;
+  background:rgba(0,0,0,.5);z-index:500;align-items:center;justify-content:center;
+}
+.modal-overlay.show{display:flex;}
+.modal{background:var(--card);border-radius:16px;width:520px;max-width:90vw;box-shadow:var(--shadow-lg);overflow:hidden;}
+.modal-header{padding:16px 20px;background:var(--blue);color:#fff;display:flex;align-items:center;justify-content:space-between;}
+.modal-header h3{font-size:15px;font-weight:700;}
+.modal-close{background:none;border:none;color:#fff;font-size:20px;cursor:pointer;}
+.modal-body{padding:20px;}
+.modal-field{margin-bottom:14px;}
+.modal-field label{display:block;font-size:11px;font-weight:600;color:var(--muted);margin-bottom:5px;text-transform:uppercase;letter-spacing:.5px;}
+.modal-field input,.modal-field textarea,.modal-field select{
+  width:100%;padding:9px 12px;border:1.5px solid var(--border);border-radius:8px;
+  font-size:12px;font-family:'Inter',sans-serif;resize:vertical;background:var(--bg);color:var(--text);
+}
+.modal-field textarea{min-height:90px;}
+.modal-field input:focus,.modal-field textarea:focus{outline:none;border-color:var(--blue);}
+.modal-preview{
+  background:#dcf8c6;border-radius:12px;padding:12px 14px;margin:10px 0;
+  font-size:12px;line-height:1.6;border-left:4px solid #25D366;color:#1a1a2e;
+}
+.modal-preview::before{content:'WhatsApp Preview';font-size:9px;font-weight:700;color:#128C7E;display:block;margin-bottom:5px;}
+.modal-footer{padding:14px 20px;border-top:1px solid var(--border);display:flex;gap:8px;justify-content:flex-end;}
+
+/* ===== Loading Spinner ===== */
+.spinner{width:20px;height:20px;border:3px solid var(--border);border-top-color:var(--blue);border-radius:50%;animation:spin .6s linear infinite;display:inline-block;}
+@keyframes spin{to{transform:rotate(360deg);}}
+.loading-overlay{display:flex;align-items:center;justify-content:center;min-height:200px;flex-direction:column;gap:12px;color:var(--muted);font-size:13px;}
+
+/* ===== Divider ===== */
+.divider{height:1px;background:var(--border);margin:20px 0;}
+
+/* ===== Toast Notification ===== */
+.toast{
+  position:fixed;bottom:24px;right:24px;background:var(--text);color:var(--bg);
+  padding:12px 24px;border-radius:10px;font-size:13px;font-weight:600;
+  box-shadow:var(--shadow-lg);z-index:600;transform:translateY(80px);opacity:0;
+  transition:transform .3s,opacity .3s;
+}
+.toast.show{transform:translateY(0);opacity:1;}
+
+/* ===== Tab Layout Manager ===== */
+.tab-layout-container{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:20px;box-shadow:var(--shadow);}
+.tab-group{margin-bottom:20px;padding:14px;border-left:4px solid;border-radius:8px;background:var(--bg2);}
+.tab-group.personal{border-left-color:var(--purple);}
+.tab-group.work{border-left-color:var(--blue);}
+.tab-group.admin{border-left-color:var(--red);}
+.tab-group-title{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;margin-bottom:10px;display:flex;align-items:center;gap:6px;}
+.tab-group.personal .tab-group-title{color:var(--purple);}
+.tab-group.work .tab-group-title{color:var(--blue);}
+.tab-group.admin .tab-group-title{color:var(--red);}
+.tab-chips{display:flex;flex-wrap:wrap;gap:8px;min-height:40px;padding:8px;background:var(--card);border-radius:6px;border:1px dashed var(--border);}
+.tab-chips.drag-over{background:var(--bg2);border-color:var(--blue);box-shadow:inset 0 0 0 2px var(--blue);}
+.tab-chip{
+  display:flex;align-items:center;gap:6px;
+  background:var(--card);border:1.5px solid var(--border);border-radius:20px;padding:8px 12px;
+  font-size:12px;font-weight:600;cursor:grab;user-select:none;
+  transition:.2s;position:relative;
+}
+.tab-chip:active{cursor:grabbing;}
+.tab-chip:hover{border-color:var(--blue);background:var(--bg2);}
+.tab-chip.dragging{opacity:.5;transform:scale(.95);}
+.tab-chip-grip{display:flex;align-items:center;justify-content:center;width:16px;color:var(--muted);font-size:10px;flex-shrink:0;}
+.tab-chip-name{flex:1;}
+.live-preview{margin-top:16px;padding:12px;background:var(--bg2);border:1px solid var(--border);border-radius:8px;}
+.preview-label{font-size:10px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;margin-bottom:8px;}
+.preview-bar{display:flex;align-items:center;gap:4px;overflow-x:auto;padding:4px;background:var(--card);border-radius:6px;border:1px solid var(--border);}
+.preview-item{
+  padding:4px 10px;font-size:11px;font-weight:600;border-radius:4px;white-space:nowrap;flex-shrink:0;
+}
+.preview-item.personal{background:rgba(139,92,246,.1);color:var(--purple);}
+.preview-item.work{background:rgba(59,130,246,.1);color:var(--blue);}
+.preview-item.admin{background:rgba(239,68,68,.1);color:var(--red);}
+.preview-sep{width:1px;height:16px;background:var(--border);flex-shrink:0;margin:0 2px;}
+.layout-actions{display:flex;gap:10px;margin-top:16px;}
+.layout-actions button{flex:1;padding:10px 16px;font-size:12px;font-weight:600;border:none;border-radius:8px;cursor:pointer;transition:.2s;}
+.btn-save-layout{background:var(--green);color:#fff;}
+.btn-save-layout:hover{opacity:.85;transform:translateY(-1px);}
+.btn-reset-layout{background:transparent;border:1.5px solid var(--border);color:var(--text);}
+.btn-reset-layout:hover{border-color:var(--red);color:var(--red);background:var(--bg2);}
+
+/* ===== Responsive ===== */
+@media(max-width:640px){
+  .topbar{padding:10px 16px;flex-wrap:wrap;gap:8px;}
+  .content{padding:16px;}
+  .tab-bar{padding:0 16px;}
+  .kpi-row{grid-template-columns:repeat(2,1fr);}
+  .tab-chips{gap:6px;}
+  .tab-chip{padding:6px 10px;font-size:11px;}
+}
+</style>
+</head>
+<body>
+
+<!-- ===== TOPBAR ===== -->
+<div class="topbar">
+  <div class="topbar-left">
+    <div class="logo">Casa<span>Bene</span></div>
+    <span class="tagline" data-i18n="tagline">Property & Household Management</span>
+  </div>
+  <div class="topbar-right">
+    <span class="clock" id="clock"></span>
+    <span>|</span>
+    <div class="lang-toggle">
+      <button class="lang-btn active" onclick="setLang('en')">EN</button>
+      <button class="lang-btn" onclick="setLang('hi')">हि</button>
+      <button class="lang-btn" onclick="setLang('mr')">म</button>
+    </div>
+    <span>|</span>
+    <span><span class="conn-dot loading" id="connDot"></span> <span id="connLabel">Connecting...</span></span>
+    <span>|</span>
+    <span id="userEmail">—</span>
+    <button class="theme-btn" onclick="toggleTheme()" title="Toggle dark/light mode"></button>
+  </div>
+</div>
+
+<!-- ===== TAB BAR ===== -->
+<div class="tab-bar" id="tabBar">
+  <span class="tab-group-label personal">Personal</span>
+  <div class="tab" data-tab="worli">Worli Home</div>
+  <div class="tab-sep"></div>
+  <span class="tab-group-label work">Work</span>
+  <div class="tab" data-tab="admin-form-team">Admin: Form & Team</div>
+  <div class="tab" data-tab="admin-layout">Admin: Tab Layout</div>
+  <div class="tab-sep"></div>
+  <span class="tab-group-label admin-label">Demo</span>
+  <div class="tab badge" data-tab="demo-whatsapp">Demo: WhatsApp Messages <span class="badge">2</span></div>
+  <div class="tab" data-tab="demo-kanban">Demo: Kanban</div>
+</div>
+
+<!-- ===== CONTENT AREA ===== -->
+<div class="content">
+  <!-- WORLI HOME TAB -->
+  <div class="tab-content active" id="worli">
+    <h1 class="section-title"><strong>Worli Home Dashboard</strong> <span style="color:var(--blue);font-size:11px;letter-spacing:.5px;text-transform:uppercase;">Live View</span></h1>
+    <p class="section-sub">Real-time property status, staff assignments, and facility updates</p>
+
+    <!-- KPI Section -->
+    <div class="kpi-row">
+      <div class="kpi blue" style="width:100%;">
+        <div class="kpi-label">Occupancy Status</div>
+        <div class="kpi-value">12/16</div>
+        <div class="kpi-bar" style="width:75%"></div>
+      </div>
+      <div class="kpi green">
+        <div class="kpi-label">Water Supply</div>
+        <div class="kpi-value">OK</div>
+        <div class="kpi-bar" style="width:100%"></div>
+      </div>
+      <div class="kpi amber">
+        <div class="kpi-label">Maintenance</div>
+        <div class="kpi-value">2</div>
+        <div class="kpi-bar" style="width:40%"></div>
+      </div>
+      <div class="kpi red">
+        <div class="kpi-label">Critical Alerts</div>
+        <div class="kpi-value">0</div>
+        <div class="kpi-bar" style="width:0%"></div>
+      </div>
+    </div>
+
+    <!-- Two Column Layout -->
+    <div class="two-col">
+      <!-- Left Column: Scoreboard -->
+      <div>
+        <h2 class="section-title">Resident Score Card</h2>
+        <div class="scoreboard">
+          <div class="score-row">
+            <span class="score-name">Unit A1: Sharma Family</span>
+            <span class="score-form">Form Submitted</span>
+            <span class="badge-yes">Yes</span>
+          </div>
+          <div class="score-row">
+            <span class="score-name">Unit A2: Patel Family</span>
+            <span class="score-form">Form Submitted</span>
+            <span class="badge-pending">Pending Review</span>
+          </div>
+          <div class="score-row">
+            <span class="score-name">Unit A3: Reddy Family</span>
+            <span class="score-form">Form Submitted</span>
+            <span class="badge-yes">Yes</span>
+          </div>
+          <div class="score-row">
+            <span class="score-name">Unit A4: Nair Family</span>
+            <span class="score-form">Form Not Submitted</span>
+            <span class="badge-no">No</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right Column: Staff Directory -->
+      <div>
+        <h2 class="section-title">On-Duty Staff</h2>
+        <div class="staff-grid" style="grid-template-columns:1fr;">
+          <div class="staff-card">
+            <div class="status-dot"></div>
+            <div class="staff-avatar" style="background:var(--blue);">RK</div>
+            <div class="staff-name">Rajesh Kumar</div>
+            <div class="staff-role">Property Manager</div>
+            <div class="staff-phone">+91-9876-543-210</div>
+            <div class="staff-actions">
+              <button class="btn btn-blue" style="flex:1;">Call</button>
+              <button class="btn btn-outline" style="flex:1;">Message</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Staff Grid -->
+    <h2 class="section-title" style="margin-top:28px;">Support Staff</h2>
+    <div class="staff-grid">
+      <div class="staff-card">
+        <div class="status-dot pending"></div>
+        <div class="staff-avatar" style="background:var(--green);">AK</div>
+        <div class="staff-name">Amit Kumar</div>
+        <div class="staff-role">Security Guard</div>
+        <div class="staff-phone">+91-9876-543-221</div>
+        <div class="staff-actions">
+          <button class="btn btn-green">On Duty</button>
+        </div>
+      </div>
+      <div class="staff-card">
+        <div class="status-dot"></div>
+        <div class="staff-avatar" style="background:var(--amber);">PS</div>
+        <div class="staff-name">Priya Singh</div>
+        <div class="staff-role">Housekeeping</div>
+        <div class="staff-phone">+91-9876-543-232</div>
+        <div class="staff-actions">
+          <button class="btn btn-green">On Duty</button>
+        </div>
+      </div>
+      <div class="staff-card">
+        <div class="status-dot missing"></div>
+        <div class="staff-avatar" style="background:var(--purple);">SP</div>
+        <div class="staff-name">Suresh Patel</div>
+        <div class="staff-role">Maintenance Tech</div>
+        <div class="staff-phone">+91-9876-543-243</div>
+        <div class="staff-actions">
+          <button class="btn btn-red">Missing</button>
+        </div>
+      </div>
+      <div class="staff-card">
+        <div class="status-dot"></div>
+        <div class="staff-avatar" style="background:var(--teal);">RM</div>
+        <div class="staff-name">Ramesh Mehta</div>
+        <div class="staff-role">Electrician</div>
+        <div class="staff-phone">+91-9876-543-254</div>
+        <div class="staff-actions">
+          <button class="btn btn-blue">On Leave</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Visitor Heatmap -->
+    <h2 class="section-title" style="margin-top:28px;">Hourly Visitor Count Heatmap (Last 30 days)</h2>
+    <div class="heatmap" style="margin-bottom:28px;"></div>
+
+  </div>
+
+  <!-- ADMIN: FORM & TEAM -->
+  <div class="tab-content" id="admin-form-team">
+    <h1 class="section-title"><strong>Admin: Form & Team Manager</strong></h1>
+    <p class="section-sub">Manage property forms & team member data</p>
+
+    <h2 class="section-title" style="margin-top:24px;">Property Forms</h2>
+    <div style="background:var(--card);border:1px solid var(--border);border-radius:12px;padding:18px;margin-bottom:20px;box-shadow:var(--shadow);">
+      <div class="form-row">
+        <div>
+          <div class="form-name">Occupancy Verification Form</div>
+          <div style="font-size:11px;color:var(--muted);margin-top:4px;">Last Updated: Mar 25, 2025</div>
+        </div>
+        <div class="form-links">
+          <button class="btn btn-blue">Edit Form</button>
+          <button class="btn btn-outline">View Responses</button>
+        </div>
+      </div>
+    </div>
+
+    <div style="background:var(--card);border:1px solid var(--border);border-radius:12px;padding:18px;margin-bottom:20px;box-shadow:var(--shadow);">
+      <div class="form-row">
+        <div>
+          <div class="form-name">Maintenance Report Form</div>
+          <div style="font-size:11px;color:var(--muted);margin-top:4px;">Last Updated: Mar 20, 2025</div>
+        </div>
+        <div class="form-links">
+          <button class="btn btn-blue">Edit Form</button>
+          <button class="btn btn-outline">View Responses</button>
+        </div>
+      </div>
+    </div>
+
+    <h2 class="section-title" style="margin-top:28px;">Team Management</h2>
+    <table class="team-table">
+      <thead>
+        <tr>
+          <th style="width:20%;">Name</th>
+          <th style="width:15%;">Role</th>
+          <th style="width:15%;">Type</th>
+          <th style="width:15%;">Languages</th>
+          <th style="width:20%;">Phone</th>
+          <th style="width:15%;">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>Rajesh Kumar</strong></td>
+          <td>Property Manager</td>
+          <td><span class="badge-type staff">Staff</span></td>
+          <td><span class="badge-lang">EN, HI</span></td>
+          <td><a href="tel:+919876543210" style="color:var(--blue);text-decoration:none;")+91-9876-543-210</a></td>
+          <td>
+            <button class="team-table action-small">Edit</button>
+            <button class="team-table action-small delete">Delete</button>
+          </td>
+        </tr>
+        <tr>
+          <td><strong>Amit Kumar</strong></td>
+          <td>Security Guard</td>
+          <td><span class="badge-type staff">Staff</span></td>
+          <td><span class="badge-lang">EN, HI</span></td>
+          <td><a href="tel:+919876543221" style="color:var(--blue);text-decoration:none;")+91-9876-543-221</a></td>
+          <td>
+            <button class="team-table action-small">Edit</button>
+            <button class="team-table action-small delete">Delete</button>
+          </td>
+        </tr>
+        <tr>
+          <td><strong>Priya Singh</strong></td>
+          <td>Housekeeping</td>
+          <td><span class="badge-type staff">Staff</span></td>
+          <td><span class="badge-lang">EN, HI</span></td>
+          <td><a href="tel:+919876543232" style="color:var(--blue);text-decoration:none;")+91-9876-543-232</a></td>
+          <td>
+            <button class="team-table action-small">Edit</button>
+            <button class="team-table action-small delete">Delete</button>
+          </td>
+        </tr>
+        <tr class="edit-mode">
+          <td><input type="text" class="team-input" placeholder="Name" value="Suresh Patel"></td>
+          <td><input type="text" class="team-input" placeholder="Role" value="Maintenance Tech"></td>
+          <td><select class="team-select"><option>Staff</option><option>Vendor</option></select></td>
+          <td><input type="text" class="team-input" placeholder="EN, HI" value="EN, HI"></td>
+          <td><input type="text" class="team-input" placeholder="Phone" value="+91-9876-543-243"></td>
+          <td>
+            <button class="team-table action-small save">Save</button>
+            <button class="team-table action-small delete">Cancel</button>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+    <button class="btn btn-green" style="margin-top:16px;">+ Add Team Member</button>
+
+  </div>
+
+  <!-- ADMIN: TAB LAYOUT -->
+  <div class="tab-content" id="admin-layout">
+    <h1 class="section-title"><strong>Admin: Tab Layout Manager</strong></h1>
+    <p class="section-sub">Customize the main navigation tabs</p>
+
+    <div class="tab-layout-container">
+      <div class="tab-group personal">
+        <div class="tab-group-title"><span style="color:var(--purple);">⬤</span> PERSONAL</div>
+        <div class="tab-chips">
+          <div class="tab-chip">
+            <span class="tab-chip-grip">⋮⋮</span>
+            <span class="tab-chip-name">Worli Home</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="tab-group work">
+        <div class="tab-group-title"><span style="color:var(--blue);">⬤</span> WORK</div>
+        <div class="tab-chips">
+          <div class="tab-chip">
+            <span class="tab-chip-grip">⋮⋮</span>
+            <span class="tab-chip-name">Admin: Form & Team</span>
+          </div>
+          <div class="tab-chip">
+            <span class="tab-chip-grip">⋮⋮</span>
+            <span class="tab-chip-name">Admin: Tab Layout</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="tab-group admin">
+        <div class="tab-group-title"><span style="color:var(--red);">⬤</span> DEMO</div>
+        <div class="tab-chips">
+          <div class="tab-chip">
+            <span class="tab-chip-grip">⋮⋮</span>
+            <span class="tab-chip-name">Demo: WhatsApp Messages</span>
+          </div>
+          <div class="tab-chip">
+            <span class="tab-chip-grip">⋮⋮</span>
+            <span class="tab-chip-name">Demo: Kanban</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="live-preview">
+        <div class="preview-label">Live Preview</div>
+        <div class="preview-bar">
+          <span class="preview-item personal">Worli Home</span>
+          <span class="preview-sep"></span>
+          <span class="preview-item work">Admin: Form & Team</span>
+          <span class="preview-item work">Admin: Tab Layout</span>
+          <span class="preview-sep"></span>
+          <span class="preview-item admin">Demo: WhatsApp Messages</span>
+          <span class="preview-item admin">Demo: Kanban</span>
+        </div>
+      </div>
+
+      <div class="layout-actions">
+        <button class="btn-save-layout">Save Layout</button>
+        <button class="btn-reset-layout">Reset to Default</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- DEMO: WHATSAPP MESSAGES -->
+  <div class="tab-content" id="demo-whatsapp">
+    <h1 class="section-title"><strong>Demo: WhatsApp Messages</strong> <span style="color:var(--red);font-size:11px;letter-spacing:.5px;text-transform:uppercase;">2 Pending</span></h1>
+    <p class="section-sub">Sample WhatsApp notification templates</p>
+
+    <div class="quick-actions">
+      <button class="action-btn" onclick="openModal()">
+        <span>✉️</span> Send Message
+      </button>
+      <button class="action-btn">
+        <span>⭐</span> Create Template
+      </button>
+      <button class="action-btn">
+        <span>📊</span> View Analytics
+      </button>
+    </div>
+
+    <div style="background:var(--card);border:1px solid var(--border);border-radius:12px;padding:18px;margin-bottom:20px;box-shadow:var(--shadow);">
+      <div style="display:flex;align-items:flex-start;gap:12px;padding-bottom:12px;border-bottom:1px solid var(--border);">
+        <div style="width:40px;height:40px;border-radius:50%;background:var(--blue);display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;flex-shrink:0;">RK</div>
+        <div style="flex:1;">
+          <div style="font-weight:600;margin-bottom:4px;">Rajesh Kumar</div>
+          <div style="font-size:13px;line-height:1.5;color:var(--text);">Hi there! 👋 This is a sample WhatsApp message notification. Your property maintenance request has been confirmed for tomorrow at 10 AM.</div>
+          <div style="font-size:11px;color:var(--muted);margin-top:8px;">Today, 3:45 PM</div>
+        </div>
+        <div style="display:flex;gap:6px;">
+          <button class="btn btn-blue" style="font-size:10px;padding:4px 8px;">✓ Read</button>
+        </div>
+      </div>
+    </div>
+
+    <div style="background:var(--card);border:1px solid var(--border);border-radius:12px;padding:18px;margin-bottom:20px;box-shadow:var(--shadow);">
+      <div style="display:flex;align-items:flex-start;gap:12px;padding-bottom:12px;border-bottom:1px solid var(--border);">
+        <div style="width:40px;height:40px;border-radius:50%;background:var(--green);display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;flex-shrink:0;">AK</div>
+        <div style="flex:1;">
+          <div style="font-weight:600;margin-bottom:4px;">Amit Kumar</div>
+          <div style="font-size:13px;line-height:1.5;color:var(--text);">Security round complete ✓ All entry points secure. No incidents reported. Ready for next shift briefing.</div>
+          <div style="font-size:11px;color:var(--muted);margin-top:8px;">Yesterday, 11:30 PM</div>
+        </div>
+        <div style="display:flex;gap:6px;">
+          <button class="btn btn-blue" style="font-size:10px;padding:4px 8px;">✓ Read</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- DEMO: KANBAN -->
+  <div class="tab-content" id="demo-kanban">
+    <h1 class="section-title"><strong>Demo: Kanban Board</strong></h1>
+    <p class="section-sub">Maintenance task workflow</p>
+
+    <div class="kanban">
+      <div class="kanban-col">
+        <div class="kanban-header open">OPEN (2)</div>
+        <div class="kanban-card">
+          <div style="font-weight:600;margin-bottom:4px;">Fix kitchen tap</div>
+          <div class="task-assignee">Assigned: Suresh Patel</div>
+        </div>
+        <div class="kanban-card">
+          <div style="font-weight:600;margin-bottom:4px;">Replace door lock</div>
+          <div class="task-assignee">Unassigned</div>
+        </div>
+      </div>
+      <div class="kanban-col">
+        <div class="kanban-header progress">IN PROGRESS (1)</div>
+        <div class="kanban-card">
+          <div style="font-weight:600;margin-bottom:4px;">AC servicing</div>
+          <div class="task-assignee">Assigned: Ramesh Mehta</div>
+        </div>
+      </div>
+      <div class="kanban-col">
+        <div class="kanban-header done">DONE (3)</div>
+        <div class="kanban-card">
+          <div style="font-weight:600;margin-bottom:4px;">Gutter cleaning</div>
+          <div class="task-assignee">Assigned: Amit Kumar</div>
+        </div>
+        <div class="kanban-card">
+          <div style="font-weight:600;margin-bottom:4px;">Light bulb replacement</div>
+          <div class="task-assignee">Assigned: Priya Singh</div>
+        </div>
+        <div class="kanban-card">
+          <div style="font-weight:600;margin-bottom:4px;">Lawn maintenance</div>
+          <div class="task-assignee">Assigned: Amit Kumar</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: WhatsApp Message Composer -->
+<div class="modal-overlay" id="messageModal">
+  <div class="modal">
+    <div class="modal-header">
+      <h3>Send WhatsApp Message</h3>
+      <button class="modal-close" onclick="closeModal()">×</button>
+    </div>
+    <div class="modal-body">
+      <div class="modal-field">
+        <label>Recipient</label>
+        <select class="team-select" id="recipientSelect">
+          <option value="rajesh">Rajesh Kumar (+91-9876-543-210)</option>
+          <option value="amit">Amit Kumar (+91-9876-543-221)</option>
+          <option value="priya">Priya Singh (+91-9876-543-232)</option>
+        </select>
+      </div>
+      <div class="modal-field">
+        <label>Message</label>
+        <textarea id="messageText" placeholder="Type your message here..." maxlength="1000">Hi there, this is a test WhatsApp message from CasaBene Dashboard!</textarea>
+      </div>
+      <div class="modal-preview" id="previewArea">Hi there, this is a test WhatsApp message from CasaBene Dashboard!</div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeModal()">Cancel</button>
+      <button class="btn btn-blue" onclick="sendMessage()">Send Message</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ===== UTILITY FUNCTIONS =====
+
+// Clock
+function updateClock() {
+  const now = new Date();
+  const time = now.toLocaleTimeString('en-US', {hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:true});
+  const day = now.toLocaleDateString('en-US', {weekday:'short',month:'short',day:'2-digit',year:'2-digit'});
+  document.getElementById('clock').innerText = `${day}, ${time}`;
+}
+setInterval(updateClock, 1000);
+updateClock();
+
+// Themes
+function toggleTheme() {
+  const html = document.documentElement;
+  const isDark = html.getAttribute('data-theme') === 'dark';
+  html.setAttribute('data-theme', isDark ? 'light' : 'dark');
+  localStorage.setItem('theme', isDark ? 'light' : 'dark');
+}
+window.addEventListener('DOMContentLoaded', () => {
+  const savedTheme = localStorage.getItem('theme') || 'light';
+  document.documentElement.setAttribute('data-theme', savedTheme);
+});
+
+// Languages
+const translations = {
+  en: {tagline:'Property & Household Management'},
+  hi: {tagline:'संपत्ति और घर की देखभाल प्रणाली'},
+  mr: {tagline:'मालमत्ता व घरगुती व्यवस्थापन'}
+};
+let currentLang = 'en';
+function setLang(lang) {
+  currentLang = lang;
+  document.querySelectorAll('[data-i18n]').forEach(el => {
+    el.innerText = translations[lang][el.getAttribute('data-i18n')] || el.innerText;
+  });
+  document.querySelectorAll('.lang-btn').forEach(btn => btn.classList.remove('active'));
+  event.target.classList.add('active');
+}
+
+// Tabs
+document.querySelectorAll('.tab').forEach(tab => {
+  tab.addEventListener('click', () => {
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+    tab.classList.add('active');
+    const tabId = tab.getAttribute('data-tab');
+    document.getElementById(tabId)?.classList.add('active');
+  });
+});
+
+// Modal
+function openModal() {
+  document.getElementById('messageModal').classList.add('show');
+}
+function closeModal() {
+  document.getElementById('messageModal').classList.remove('show');
+}
+function sendMessage() {
+  const recipient = document.getElementById('recipientSelect').value;
+  const message = document.getElementById('messageText').value;
+  if(message.trim()) {
+    alert(`Message sent to ${recipient}:\n\n${message}`);
+    closeModal();
+  }
+}
+document.getElementById('messageText')?.addEventListener('input', (e) => {
+  document.getElementById('previewArea').innerText = e.target.value || '(empty message)';
+});
+
+// Connection Status
+setTimeout(() => {
+  const dot = document.getElementById('connDot');
+  const label = document.getElementById('connLabel');
+  dot.classList.remove('loading');
+  dot.classList.add('ok');
+  label.innerText = 'Connected';
+}, 2000);
+
+// Heatmap Generator
+const heatmapContainer = document.querySelector('.heatmap');
+if(heatmapContainer) {
+  for(let i=0; i<30; i++) {
+    const cell = document.createElement('div');
+    cell.className = `heat-cell l${Math.floor(Math.random()*4)}`;
+    cell.title = `Day ${i+1}: ${Math.floor(Math.random()*50)} visitors`;
+    heatmapContainer.appendChild(cell);
+  }
+}
+
+// Tab Chips (Drag & Drop mock)
+document.querySelectorAll('.tab-chip').forEach(chip => {
+  chip.draggable = true;
+  chip.addEventListener('dragstart', () => chip.classList.add('dragging'));
+  chip.addEventListener('dragend', () => chip.classList.remove('dragging'));
+});
+document.querySelectorAll('.tab-chips').forEach(container => {
+  container.addEventListener('dragover', (e) => {
+    e.preventDefault();
+    container.classList.add('drag-over');
+  });
+  container.addEventListener('dragleave', () => container.classList.remove('drag-over'));
+  container.addEventListener('drop', (e) => {
+    e.preventDefault();
+    container.classList.remove('drag-over');
+  });
+});
+
+// Simulate user email
+document.getElementById('userEmail').innerText = 'niranjanzende@gmail.com';
+</script>
+
+</body>
+</html>p"></div>
+  <span class="tab-group-label work">Work</span>
+  <div class="tab active" data-tab="overview">Overview</div>
+  <div class="tab" data-tab="lonavala">Lonavala Home</div>
+  <div class="tab-sep"></div>
+  <span class="tab-group-label admin-label">Admin</span>
+  <div class="tab" data-tab="admin-form-team">Admin: Form & Team</div>
+  <div class="tab" data-tab="admin-layout">Admin: Tab Layout</div>
+  <div class="tab-sep"></div>
+  <span class="tab-group-label">Demo</span>
+  <div class="tab badge" data-tab="demo-whatsapp">Demo: WhatsApp Messages <span class="badge">2</span></div>
+  <div class="tab" data-tab="demo-kanban">Demo: Kanban</div>
+</div>
+
+<!-- ===== CONTENT AREA ===== -->
+<div class="content">
+  <!-- OVERVIEW TAB -->
+  <div class="tab-content active" id="overview">
+    <h1 class="section-title"><strong>Properties Dashboard</strong> <span style="color:var(--blue);font-size:11px;letter-spacing:.5px;text-transform:uppercase;">Overview</span></h1>
+    <p class="section-sub">Quick summary across all properties & residents</p>
+
+    <!-- KPI Section -->
+    <div class="kpi-row">
+      <div class="kpi blue">
+        <div class="kpi-label">Total Properties</div>
+        <div class="kpi-value">2</div>
+        <div class="kpi-bar" style="width:100%"></div>
+      </div>
+      <div class="kpi green">
+        <div class="kpi-label">Occupied Units</div>
+        <div class="kpi-value">28</div>
+        <div class="kpi-bar" style="width:87.5%"></div>
+      </div>
+      <div class="kpi amber">
+        <div class="kpi-label">Pending Tasks</div>
+        <div class="kpi-value">5</div>
+        <div class="kpi-bar" style="width:50%"></div>
+      </div>
+      <div class="kpi red">
+        <div class="kpi-label">Critical Issues</div>
+        <div class="kpi-value">0</div>
+        <div class="kpi-bar" style="width:0%"></div>
+      </div>
+    </div>
+
+    <div class="two-col">
+      <div>
+        <h2 class="section-title">Staff Performance</h2>
+        <div class="scoreboard">
+          <div class="score-row">
+            <span class="score-name">Rajesh Kumar</span>
+            <span class="score-form">Manager</span>
+            <span class="badge-yes">Active</span>
+          </div>
+          <div class="score-row">
+            <span class="score-name">Amit Kumar</span>
+            <span class="score-form">Security</span>
+            <span class="badge-yes">Active</span>
+          </div>
+          <div class="score-row">
+            <span class="score-name">Priya Singh</span>
+            <span class="score-form">Housekeeping</span>
+            <span class="badge-yes">Active</span>
+          </div>
+          <div class="score-row">
+            <span class="score-name">Suresh Patel</span>
+            <span class="score-form">Maintenance</span>
+            <span class="badge-pending">On Break</span>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <h2 class="section-title">Property Status</h2>
+        <div class="config-box">
+          <div class="config-row">
+            <span class="config-label">Worli Home</span>
+            <span class="config-value" style="color:var(--green);">✓ Active</span>
+          </div>
+          <div class="config-row">
+            <span class="config-label">Lonavala Home</span>
+            <span class="config-value" style="color:var(--green);">✓ Active</span>
+          </div>
+          <div class="config-row">
+            <span class="config-label">Last Sync</span>
+            <span class="config-value">Just now</span>
+          </div>
+          <div class="config-row">
+            <span class="config-label">Data Version</span>
+            <span class="config-value">v2.1.0</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- LONAVALA HOME TAB -->
+  <div class="tab-content" id="lonavala">
+    <h1 class="section-title"><strong>Lonavala Home Dashboard</strong> <span style="color:var(--blue);font-size:11px;letter-spacing:.5px;text-transform:uppercase;">Live View</span></h1>
+    <p class="section-sub">Real-time property status, staff assignments, and facility updates</p>
+
+    <!-- KPI Section -->
+    <div class="kpi-row">
+      <div class="kpi blue" style="width:100%;">
+        <div class="kpi-label">Occupancy Status</div>
+        <div class="kpi-value">16/16</div>
+        <div class="kpi-bar" style="width:100%"></div>
+      </div>
+      <div class="kpi green">
+        <div class="kpi-label">Water Supply</div>
+        <div class="kpi-value">OK</div>
+        <div class="kpi-bar" style="width:100%"></div>
+      </div>
+      <div class="kpi amber">
+        <div class="kpi-label">Maintenance</div>
+        <div class="kpi-value">1</div>
+        <div class="kpi-bar" style="width:20%"></div>
+      </div>
+      <div class="kpi red">
+        <div class="kpi-label">Critical Alerts</div>
+        <div class="kpi-value">0</div>
+        <div class="kpi-bar" style="width:0%"></div>
+      </div>
+    </div>
+
+    <h2 class="section-title">Support Staff</h2>
+    <div class="staff-grid">
+      <div class="staff-card">
+        <div class="status-dot"></div>
+        <div class="staff-avatar" style="background:var(--blue);">RK</div>
+        <div class="staff-name">Rajesh Kumar</div>
+        <div class="staff-role">Property Manager</div>
+        <div class="staff-phone">+91-9876-543-210</div>
+        <div class="staff-actions">
+          <button class="btn btn-blue">Call</button>
+          <button class="btn btn-outline">Message</button>
+        </div>
+      </div>
+      <div class="staff-card">
+        <div class="status-dot"></div>
+        <div class="staff-avatar" style="background:var(--green);">AK</div>
+        <div class="staff-name">Amit Kumar</div>
+        <div class="staff-role">Security Guard</div>
+        <div class="staff-phone">+91-9876-543-221</div>
+        <div class="staff-actions">
+          <button class="btn btn-green">On Duty</button>
+        </div>
+      </div>
+      <div class="staff-card">
+        <div class="status-dot pending"></div>
+        <div class="staff-avatar" style="background:var(--amber);">PS</div>
+        <div class="staff-name">Priya Singh</div>
+        <div class="staff-role">Housekeeping</div>
+        <div class="staff-phone">+91-9876-543-232</div>
+        <div class="staff-actions">
+          <button class="btn btn-amber">Break</button>
+        </div>
+      </div>
+      <div class="staff-card">
+        <div class="status-dot"></div>
+        <div class="staff-avatar" style="background:var(--purple);">SP</div>
+        <div class="staff-name">Suresh Patel</div>
+        <div class="staff-role">Maintenance Tech</div>
+        <div class="staff-phone">+91-9876-543-243</div>
+        <div class="staff-actions">
+          <button class="btn btn-blue">On Site</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Heatmap -->
+    <h2 class="section-title" style="margin-top:28px;">Hourly Activity Heatmap (Last 30 days)</h2>
+    <div class="heatmap" style="margin-bottom:28px;"></div>
+  </div>
+
+  <!-- ADMIN: FORM & TEAM -->
+  <div class="tab-content" id="admin-form-team">
+    <h1 class="section-title"><strong>Admin: Form & Team Manager</strong></h1>
+    <p class="section-sub">Manage property forms & team member data</p>
+
+    <h2 class="section-title" style="margin-top:24px;">Property Forms</h2>
+    <div style="background:var(--card);border:1px solid var(--border);border-radius:12px;padding:18px;margin-bottom:20px;box-shadow:var(--shadow);">
+      <div class="form-row">
+        <div>
+          <div class="form-name">Occupancy Verification Form</div>
+          <div style="font-size:11px;color:var(--muted);margin-top:4px;">Last Updated: Mar 25, 2025</div>
+        </div>
+        <div class="form-links">
+          <button class="btn btn-blue">Edit Form</button>
+          <button class="btn btn-outline">View Responses</button>
+        </div>
+      </div>
+    </div>
+
+    <div style="background:var(--card);border:1px solid var(--border);border-radius:12px;padding:18px;margin-bottom:20px;box-shadow:var(--shadow);">
+      <div class="form-row">
+        <div>
+          <div class="form-name">Maintenance Report Form</div>
+          <div style="font-size:11px;color:var(--muted);margin-top:4px;">Last Updated: Mar 20, 2025</div>
+        </div>
+        <div class="form-links">
+          <button class="btn btn-blue">Edit Form</button>
+          <button class="btn btn-outline">View Responses</button>
+        </div>
+      </div>
+    </div>
+
+    <h2 class="section-title" style="margin-top:28px;">Team Management</h2>
+    <table class="team-table">
+      <thead>
+        <tr>
+          <th style="width:20%;">Name</th>
+          <th style="width:15%;">Role</th>
+          <th style="width:15%;">Type</th>
+          <th style="width:15%;">Languages</th>
+          <th style="width:20%;">Phone</th>
+          <th style="width:15%;">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>Rajesh Kumar</strong></td>
+          <td>Property Manager</td>
+          <td><span class="badge-type staff">Staff</span></td>
+          <td><span class="badge-lang">EN, HI</span></td>
+          <td><a href="tel:+919876543210" style="color:var(--blue);text-decoration:none;")+91-9876-543-210</a></td>
+          <td>
+            <button class="team-table action-small">Edit</button>
+            <button class="team-table action-small delete">Delete</button>
+          </td>
+        </tr>
+        <tr>
+          <td><strong>Amit Kumar</strong></td>
+          <td>Security Guard</td>
+          <td><span class="badge-type staff">Staff</span></td>
+          <td><span class="badge-lang">EN, HI</span></td>
+          <td><a href="tel:+919876543221" style="color:var(--blue);text-decoration:none;")+91-9876-543-221</a></td>
+          <td>
+            <button class="team-table action-small">Edit</button>
+            <button class="team-table action-small delete">Delete</button>
+          </td>
+        </tr>
+        <tr>
+          <td><strong>Priya Singh</strong></td>
+          <td>Housekeeping</td>
+          <td><span class="badge-type staff">Staff</span></td>
+          <td><span class="badge-lang">EN, HI</span></td>
+          <td><a href="tel:+919876543232" style="color:var(--blue);text-decoration:none;")+91-9876-543-232</a></td>
+          <td>
+            <button class="team-table action-small">Edit</button>
+            <button class="team-table action-small delete">Delete</button>
+          </td>
+        </tr>
+        <tr class="edit-mode">
+          <td><input type="text" class="team-input" placeholder="Name" value="Suresh Patel"></td>
+          <td><input type="text" class="team-input" placeholder="Role" value="Maintenance Tech"></td>
+          <td><select class="team-select"><option>Staff</option><option>Vendor</option></select></td>
+          <td><input type="text" class="team-input" placeholder="EN, HI" value="EN, HI"></td>
+          <td><input type="text" class="team-input" placeholder="Phone" value="+91-9876-543-243"></td>
+          <td>
+            <button class="team-table action-small save">Save</button>
+            <button class="team-table action-small delete">Cancel</button>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+    <button class="btn btn-green" style="margin-top:16px;">+ Add Team Member</button>
+  </div>
+
+  <!-- ADMIN: TAB LAYOUT -->
+  <div class="tab-content" id="admin-layout">
+    <h1 class="section-title"><strong>Admin: Tab Layout Manager</strong></h1>
+    <p class="section-sub">Customize the main navigation tabs</p>
+
+    <div class="tab-layout-container">
+      <div class="tab-group work">
+        <div class="tab-group-title"><span style="color:var(--blue);">⬤</span> WORK</div>
+        <div class="tab-chips">
+          <div class="tab-chip">
+            <span class="tab-chip-grip">⋮⋮</span>
+            <span class="tab-chip-name">Overview</span>
+          </div>
+          <div class="tab-chip">
+            <span class="tab-chip-grip">⋮⋮</span>
+            <span class="tab-chip-name">Lonavala Home</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="tab-group admin">
+        <div class="tab-group-title"><span style="color:var(--red);">⬤</span> ADMIN</div>
+        <div class="tab-chips">
+          <div class="tab-chip">
+            <span class="tab-chip-grip">⋮⋮</span>
+            <span class="tab-chip-name">Admin: Form & Team</span>
+          </div>
+          <div class="tab-chip">
+            <span class="tab-chip-grip">⋮⋮</span>
+            <span class="tab-chip-name">Admin: Tab Layout</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="tab-group" style="border-left-color:var(--amber);">
+        <div class="tab-group-title" style="color:var(--amber);"><span style="color:var(--amber);">⬤</span> DEMO</div>
+        <div class="tab-chips">
+          <div class="tab-chip">
+            <span class="tab-chip-grip">⋮⋮</span>
+            <span class="tab-chip-name">Demo: WhatsApp Messages</span>
+          </div>
+          <div class="tab-chip">
+            <span class="tab-chip-grip">⋮⋮</span>
+            <span class="tab-chip-name">Demo: Kanban</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="live-preview">
+        <div class="preview-label">Live Preview</div>
+        <div class="preview-bar">
+          <span class="preview-item work">Overview</span>
+          <span class="preview-item work">Lonavala Home</span>
+          <span class="preview-sep"></span>
+          <span class="preview-item admin">Admin: Form & Team</span>
+          <span class="preview-item admin">Admin: Tab Layout</span>
+          <span class="preview-sep"></span>
+          <span class="preview-item admin">Demo: WhatsApp Messages</span>
+          <span class="preview-item admin">Demo: Kanban</span>
+        </div>
+      </div>
+
+      <div class="layout-actions">
+        <button class="btn-save-layout">Save Layout</button>
+        <button class="btn-reset-layout">Reset to Default</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- DEMO: WHATSAPP MESSAGES -->
+  <div class="tab-content" id="demo-whatsapp">
+    <h1 class="section-title"><strong>Demo: WhatsApp Messages</strong> <span style="color:var(--red);font-size:11px;letter-spacing:.5px;text-transform:uppercase;">2 Pending</span></h1>
+    <p class="section-sub">Sample WhatsApp notification templates</p>
+
+    <div class="quick-actions">
+      <button class="action-btn" onclick="openModal()">
+        <span>✉️</span> Send Message
+      </button>
+      <button class="action-btn">
+        <span>⭐</span> Create Template
+      </button>
+      <button class="action-btn">
+        <span>📊</span> View Analytics
+      </button>
+    </div>
+
+    <div style="background:var(--card);border:1px solid var(--border);border-radius:12px;padding:18px;margin-bottom:20px;box-shadow:var(--shadow);">
+      <div style="display:flex;align-items:flex-start;gap:12px;padding-bottom:12px;border-bottom:1px solid var(--border);">
+        <div style="width:40px;height:40px;border-radius:50%;background:var(--blue);display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;flex-shrink:0;">RK</div>
+        <div style="flex:1;">
+          <div style="font-weight:600;margin-bottom:4px;">Rajesh Kumar</div>
+          <div style="font-size:13px;line-height:1.5;color:var(--text);">Hi there! 👋 This is a sample WhatsApp message notification. Your property maintenance request has been confirmed for tomorrow at 10 AM.</div>
+          <div style="font-size:11px;color:var(--muted);margin-top:8px;">Today, 3:45 PM</div>
+        </div>
+        <div style="display:flex;gap:6px;">
+          <button class="btn btn-blue" style="font-size:10px;padding:4px 8px;">✓ Read</button>
+        </div>
+      </div>
+    </div>
+
+    <div style="background:var(--card);border:1px solid var(--border);border-radius:12px;padding:18px;margin-bottom:20px;box-shadow:var(--shadow);">
+      <div style="display:flex;align-items:flex-start;gap:12px;padding-bottom:12px;border-bottom:1px solid var(--border);">
+        <div style="width:40px;height:40px;border-radius:50%;background:var(--green);display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;flex-shrink:0;">AK</div>
+        <div style="flex:1;">
+          <div style="font-weight:600;margin-bottom:4px;">Amit Kumar</div>
+          <div style="font-size:13px;line-height:1.5;color:var(--text);">Security round complete ✓ All entry points secure. No incidents reported. Ready for next shift briefing.</div>
+          <div style="font-size:11px;color:var(--muted);margin-top:8px;">Yesterday, 11:30 PM</div>
+        </div>
+        <div style="display:flex;gap:6px;">
+          <button class="btn btn-blue" style="font-size:10px;padding:4px 8px;">✓ Read</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- DEMO: KANBAN -->
+  <div class="tab-content" id="demo-kanban">
+    <h1 class="section-title"><strong>Demo: Kanban Board</strong></h1>
+    <p class="section-sub">Maintenance task workflow</p>
+
+    <div class="kanban">
+      <div class="kanban-col">
+        <div class="kanban-header open">OPEN (2)</div>
+        <div class="kanban-card">
+          <div style="font-weight:600;margin-bottom:4px;">Fix kitchen tap</div>
+          <div class="task-assignee">Assigned: Suresh Patel</div>
+        </div>
+        <div class="kanban-card">
+          <div style="font-weight:600;margin-bottom:4px;">Replace door lock</div>
+          <div class="task-assignee">Unassigned</div>
+        </div>
+      </div>
+      <div class="kanban-col">
+        <div class="kanban-header progress">IN PROGRESS (1)</div>
+        <div class="kanban-card">
+          <div style="font-weight:600;margin-bottom:4px;">AC servicing</div>
+          <div class="task-assignee">Assigned: Ramesh Mehta</div>
+        </div>
+      </div>
+      <div class="kanban-col">
+        <div class="kanban-header done">DONE (3)</div>
+        <div class="kanban-card">
+          <div style="font-weight:600;margin-bottom:4px;">Gutter cleaning</div>
+          <div class="task-assignee">Assigned: Amit Kumar</div>
+        </div>
+        <div class="kanban-card">
+          <div style="font-weight:600;margin-bottom:4px;">Light bulb replacement</div>
+          <div class="task-assignee">Assigned: Priya Singh</div>
+        </div>
+        <div class="kanban-card">
+          <div style="font-weight:600;margin-bottom:4px;">Lawn maintenance</div>
+          <div class="task-assignee">Assigned: Amit Kumar</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: WhatsApp Message Composer -->
+<div class="modal-overlay" id="messageModal">
+  <div class="modal">
+    <div class="modal-header">
+      <h3>Send WhatsApp Message</h3>
+      <button class="modal-close" onclick="closeModal()">×</button>
+    </div>
+    <div class="modal-body">
+      <div class="modal-field">
+        <label>Recipient</label>
+        <select class="team-select" id="recipientSelect">
+          <option value="rajesh">Rajesh Kumar (+91-9876-543-210)</option>
+          <option value="amit">Amit Kumar (+91-9876-543-221)</option>
+          <option value="priya">Priya Singh (+91-9876-543-232)</option>
+        </select>
+      </div>
+      <div class="modal-field">
+        <label>Message</label>
+        <textarea id="messageText" placeholder="Type your message here..." maxlength="1000">Hi there, this is a test WhatsApp message from CasaBene Dashboard!</textarea>
+      </div>
+      <div class="modal-preview" id="previewArea">Hi there, this is a test WhatsApp message from CasaBene Dashboard!</div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeModal()">Cancel</button>
+      <button class="btn btn-blue" onclick="sendMessage()">Send Message</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ===== UTILITY FUNCTIONS =====
+
+// Clock
+function updateClock() {
+  const now = new Date();
+  const time = now.toLocaleTimeString('en-US', {hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:true});
+  const day = now.toLocaleDateString('en-US', {weekday:'short',month:'short',day:'2-digit',year:'2-digit'});
+  document.getElementById('clock').innerText = `${day}, ${time}`;
+}
+setInterval(updateClock, 1000);
+updateClock();
+
+// Themes
+function toggleTheme() {
+  const html = document.documentElement;
+  const isDark = html.getAttribute('data-theme') === 'dark';
+  html.setAttribute('data-theme', isDark ? 'light' : 'dark');
+  localStorage.setItem('theme', isDark ? 'light' : 'dark');
+}
+window.addEventListener('DOMContentLoaded', () => {
+  const savedTheme = localStorage.getItem('theme') || 'light';
+  document.documentElement.setAttribute('data-theme', savedTheme);
+});
+
+// Languages
+const translations = {
+  en: {tagline:'Property & Household Management'},
+  hi: {tagline:'संपत्ति और घर की देखभाल प्रणाली'},
+  mr: {tagline:'मालमत्ता व घरगुती व्यवस्थापन'}
+};
+let currentLang = 'en';
+function setLang(lang) {
+  currentLang = lang;
+  document.querySelectorAll('[data-i18n]').forEach(el => {
+    el.innerText = translations[lang][el.getAttribute('data-i18n')] || el.innerText;
+  });
+  document.querySelectorAll('.lang-btn').forEach(btn => btn.classList.remove('active'));
+  event.target.classList.add('active');
+}
+
+// Tabs
+document.querySelectorAll('.tab').forEach(tab => {
+  tab.addEventListener('click', () => {
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+    tab.classList.add('active');
+    const tabId = tab.getAttribute('data-tab');
+    document.getElementById(tabId)?.classList.add('active');
+  });
+});
+
+// Modal
+function openModal() {
+  document.getElementById('messageModal').classList.add('show');
+}
+function closeModal() {
+  document.getElementById('messageModal').classList.remove('show');
+}
+function sendMessage() {
+  const recipient = document.getElementById('recipientSelect').value;
+  const message = document.getElementById('messageText').value;
+  if(message.trim()) {
+    alert(`Message sent to ${recipient}:\n\n${message}`);
+    closeModal();
+  }
+}
+document.getElementById('messageText')?.addEventListener('input', (e) => {
+  document.getElementById('previewArea').innerText = e.target.value || '(empty message)';
+});
+
+// Connection Status
+setTimeout(() => {
+  const dot = document.getElementById('connDot');
+  const label = document.getElementById('connLabel');
+  dot.classList.remove('loading');
+  dot.classList.add('ok');
+  label.innerText = 'Connected';
+}, 2000);
+
+// Heatmap Generator
+const heatmaps = document.querySelectorAll('.heatmap');
+heatmaps.forEach(heatmapContainer => {
+  if(heatmapContainer.children.length === 0) {
+    for(let i=0; i<30; i++) {
+      const cell = document.createElement('div');
+      cell.className = `heat-cell l${Math.floor(Math.random()*4)}`;
+      cell.title = `Day ${i+1}: ${Math.floor(Math.random()*50)} visitors`;
+      heatmapContainer.appendChild(cell);
+    }
+  }
+});
+
+// Tab Chips (Drag & Drop mock)
+document.querySelectorAll('.tab-chip').forEach(chip => {
+  chip.draggable = true;
+  chip.addEventListener('dragstart', () => chip.classList.add('dragging'));
+  chip.addEventListener('dragend', () => chip.classList.remove('dragging'));
+});
+document.querySelectorAll('.tab-chips').forEach(container => {
+  container.addEventListener('dragover', (e) => {
+    e.preventDefault();
+    container.classList.add('drag-over');
+  });
+  container.addEventListener('dragleave', () => container.classList.remove('drag-over'));
+  container.addEventListener('drop', (e) => {
+    e.preventDefault();
+    container.classList.remove('drag-over');
+  });
+});
+
+// Simulate user email
+document.getElementById('userEmail').innerText = 'niranjanzende@gmail.com';
+</script>
+
+</body>
+</html>
